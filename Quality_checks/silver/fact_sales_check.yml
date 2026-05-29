@@ -1,0 +1,59 @@
+# fact_sales_check.yml
+
+# check for a single column
+- criticality: warn
+  check:
+    function: is_not_null_and_not_empty
+    arguments:
+      column: OrderDateKey
+
+# apply the same checks to multiple columns
+- criticality: error
+  check:
+    function: is_not_null
+    for_each_column:
+      - OrderDateKey
+      - ShipDateKey
+      - CountryKey
+      - ItemTypeKey
+      - OrderDate
+      - OrderID
+      - ShipDate
+      - UnitSold
+      - UnitPrice
+      - UnitCost
+
+- criticality: error
+  check:
+    function: is_greater_than
+    arguments:
+      column: UnitSold
+      value: 0
+
+# check with auto-generated name
+- criticality: warn
+  check:
+    function: is_in_list
+    arguments:
+      column: SalesChannel
+      allowed:
+        - Online
+        - Offline
+
+# check uniqueness of composite key
+- criticality: warn
+  check:
+    function: is_unique
+    arguments:
+      columns:
+        - OrderID
+
+- criticality: warn
+  check:
+    function: is_aggr_not_greater_than
+    arguments:
+      column: Region
+      aggr_type: count_distinct
+      group_by:
+        - country
+      limit: 1

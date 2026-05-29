@@ -1,0 +1,62 @@
+# =====================================================
+# FACT SALES DATA QUALITY CHECKS
+
+checks for fact_sales:
+
+
+  - missing_count(OrderID) = 0
+
+  - missing_count(OrderDate) = 0
+
+  - missing_count(CountryKey) = 0
+
+  - missing_count(ItemTypeKey) = 0
+
+  # Duplicate checks
+
+  - duplicate_count(OrderID) = 0
+
+  # Numeric validations
+
+  - min(UnitsSold) > 0
+
+  - min(UnitPrice) >= 0
+
+  - min(TotalRevenue) >= 0
+
+  - min(TotalProfit) >= 0
+
+  # Future date checks
+
+  - failed rows:
+      name: future_order_dates
+      fail query: |
+        SELECT *
+        FROM fact_sales
+        WHERE OrderDate > current_date()
+
+  - failed rows:
+      name: future_ship_dates
+      fail query: |
+        SELECT *
+        FROM fact_sales
+        WHERE ShipDate > current_date()
+
+  # ---------------------------------
+  # Business validations
+
+  - failed rows:
+      name: invalid_revenue
+      fail query: |
+        SELECT *
+        FROM fact_sales
+        WHERE TotalRevenue < TotalCost
+
+  # ---------------------------------
+  # Freshness checks
+
+  - max(OrderDate) > now() - 1d
+
+# =====================================================
+# COUNTRY DIMENSION CHECKS
+# =====================================================
